@@ -2,11 +2,10 @@ const express = require('express');
 const app = express();
 app.use(express.json());
 
-// Arrays simulando o banco de dados
 let filmes = [
-    { id: 1, titulo: "O Poderoso Chefão", genero: "Drama", ano: 1972, duracao: 175 },
-    { id: 2, titulo: "Interestelar", genero: "Ficção Científica", ano: 2014, duracao: 169 },
-    { id: 3, titulo: "Matrix", genero: "Ação", ano: 1999, duracao: 136 }
+    { id: 1, titulo: "O Poderoso Chefão", genero: "Drama", ano_lancamento: 1972 },
+    { id: 2, titulo: "Interestelar", genero: "Ficção Científica", ano_lancamento: 2014 },
+    { id: 3, titulo: "Matrix", genero: "Ação", ano_lancamento: 1999 }
 ];
 
 let usuarios = [
@@ -20,56 +19,47 @@ let favoritos = [
     { id: 3, id_usuario: 2, id_filme: 2 }
 ];
 
-// Contadores para IDs únicos
 let proximoIdFilme = 4;
 let proximoIdUsuario = 3;
 let proximoIdFavorito = 4;
 
-// ============ ROTAS DE FILMES ============
-
+// FILMES
 app.get('/filmes', (req, res) => {
     res.json(filmes);
 });
 
 app.post('/filmes', (req, res) => {
-    const { titulo, genero, ano, duracao } = req.body;
-    
+    const { titulo, genero, ano_lancamento } = req.body;
     const novoFilme = {
         id: proximoIdFilme++,
         titulo,
         genero,
-        ano,
-        duracao
+        ano_lancamento
     };
-    
     filmes.push(novoFilme);
     res.json(novoFilme);
 });
 
 app.delete('/filmes/:id', (req, res) => {
     const id = parseInt(req.params.id);
-    const index = filmes.findIndex(filme => filme.id === id);
-    
+    const index = filmes.findIndex(f => f.id === id);
     filmes.splice(index, 1);
     res.json({ mensagem: "Filme removido" });
 });
 
-// ============ ROTAS DE USUÁRIOS ============
-
+// USUÁRIOS
 app.get('/usuarios', (req, res) => {
     res.json(usuarios);
 });
 
 app.post('/usuarios', (req, res) => {
     const { nome, email, plano } = req.body;
-    
     const novoUsuario = {
         id: proximoIdUsuario++,
         nome,
         email,
         plano
     };
-    
     usuarios.push(novoUsuario);
     res.json(novoUsuario);
 });
@@ -77,40 +67,32 @@ app.post('/usuarios', (req, res) => {
 app.put('/usuarios/:id', (req, res) => {
     const id = parseInt(req.params.id);
     const { nome, email, plano } = req.body;
-    
     const usuario = usuarios.find(u => u.id === id);
-    
     if (nome) usuario.nome = nome;
     if (email) usuario.email = email;
     if (plano) usuario.plano = plano;
-    
     res.json(usuario);
 });
 
-// ============ ROTAS DE FAVORITOS ============
-
+// FAVORITOS
 app.get('/favoritos', (req, res) => {
     res.json(favoritos);
 });
 
 app.post('/favoritos', (req, res) => {
     const { id_usuario, id_filme } = req.body;
-    
     const novoFavorito = {
         id: proximoIdFavorito++,
         id_usuario,
         id_filme
     };
-    
     favoritos.push(novoFavorito);
     res.json(novoFavorito);
 });
 
 app.get('/favoritos/usuario/:id_usuario', (req, res) => {
     const id_usuario = parseInt(req.params.id_usuario);
-    
     const favoritosUsuario = favoritos.filter(f => f.id_usuario === id_usuario);
-    
     res.json(favoritosUsuario);
 });
 
